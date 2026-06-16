@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>5G NR SSS — 3GPP TS 38.211</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#0f1117;color:#e2e8f0;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:18px 14px 40px;}
+h1{font-size:1.2rem;font-weight:800;color:#a78bfa;letter-spacing:.06em;text-transform:uppercase;text-align:center;margin-bottom:3px;}
+.sub{font-size:.75rem;color:#64748b;text-align:center;margin-bottom:8px;}
+.spec{display:inline-block;background:#1e1b4b;border:1px solid #6d28d9;border-radius:999px;padding:2px 10px;font-size:.65rem;color:#a78bfa;font-weight:700;letter-spacing:.08em;margin-bottom:16px;}
+
+/* ─ ID bar ─ */
+.idbar{width:100%;max-width:900px;background:#1a1f2e;border:1px solid #334155;border-radius:12px;padding:12px 16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:14px;}
+.idbar-label{font-size:.63rem;color:#64748b;text-transform:uppercase;letter-spacing:.08em;white-space:nowrap;}
+.id-ctrl{display:flex;align-items:center;gap:10px;flex:1;min-width:190px;}
+.id-ctrl input[type=range]{-webkit-appearance:none;flex:1;height:5px;background:#334155;border-radius:3px;outline:none;}
+.id-ctrl input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:#7c3aed;cursor:pointer;}
+.idv{font-family:monospace;font-size:1.05rem;font-weight:800;min-width:34px;text-align:right;}
+.n2btns{display:flex;gap:5px;}
+.n2btn{width:30px;height:30px;border-radius:6px;border:1px solid #334155;background:#0f172a;color:#64748b;font-weight:800;font-size:.85rem;cursor:pointer;transition:all .2s;}
+.n2btn.on{border-color:#0ea5e9;background:#0c4a6e;color:#7dd3fc;}
+.pci-badge{background:#0f172a;border:1px solid #6d28d9;border-radius:8px;padding:6px 12px;font-family:monospace;font-size:.88rem;white-space:nowrap;}
+.pci-badge b{color:#c4b5fd;font-size:1.05rem;}
+
+/* ─ Stepper ─ */
+.stepper{display:flex;align-items:center;max-width:900px;width:100%;overflow-x:auto;padding-bottom:4px;margin-bottom:14px;}
+.sdot{width:26px;height:26px;border-radius:50%;background:#1e293b;border:2px solid #334155;display:flex;align-items:center;justify-content:center;font-size:.6rem;font-weight:700;color:#64748b;cursor:pointer;transition:all .3s;position:relative;flex-shrink:0;}
+.sdot.active{background:#7c3aed;border-color:#7c3aed;color:#fff;box-shadow:0 0 10px #7c3aed50;}
+.sdot.done{background:#10b981;border-color:#10b981;color:#fff;}
+.sdot.done::after{content:'✓';position:absolute;font-size:.7rem;}
+.sdot.done .sn{display:none;}
+.sline{height:2px;width:18px;background:#1e293b;transition:background .3s;flex-shrink:0;}
+.sline.done{background:#10b981;}
+
+/* ─ Card ─ */
+.card{background:#1a1f2e;border:1px solid #334155;border-radius:16px;width:100%;max-width:900px;padding:24px 28px;min-height:400px;}
+.ftag{font-size:.63rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#a78bfa;margin-bottom:4px;}
+.ftitle{font-size:1.2rem;font-weight:800;color:#f1f5f9;margin-bottom:16px;line-height:1.3;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+.fade-in{animation:fadeUp .3s ease forwards;}
+@keyframes popin{0%{transform:scale(.5);opacity:0;}60%{transform:scale(1.1);}100%{transform:scale(1);opacity:1;}}
+
+/* ─ Utility ─ */
+.info{font-size:.81rem;color:#94a3b8;line-height:1.65;}
+.info strong{color:#e2e8f0;}
+.info code{background:#0d1117;padding:1px 5px;border-radius:3px;font-size:.83em;color:#7dd3fc;font-family:monospace;}
+hr.d{border:none;border-top:1px solid #2d3748;margin:13px 0;}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.62rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin:2px;}
+.bbl{background:#0c4a6e;color:#7dd3fc;} .bgr{background:#064e3b;color:#6ee7b7;}
+.bam{background:#78350f;color:#fde68a;} .bpu{background:#3b0764;color:#c4b5fd;}
+
+/* ─ Formula ─ */
+.fbox{background:#0d1117;border:1px solid #334155;border-radius:9px;padding:13px 16px;margin:9px 0;font-family:monospace;font-size:.9rem;line-height:1.9;color:#e2e8f0;}
+.fbox.hi{border-color:#6d28d9;background:#1e1b4b22;}
+.va{color:#f59e0b;} .vb{color:#a78bfa;} .vc{color:#fb923c;}
+.op{color:#64748b;} .rs{color:#7dd3fc;font-weight:800;font-size:1.05rem;}
+.mx{color:#f87171;font-weight:700;}
+.gn{color:#34d399;} .rd{color:#f87171;}
+
+/* ─ Sequence cells ─ */
+.scells{display:flex;gap:2px;flex-wrap:wrap;margin:5px 0;}
+.sc{width:27px;height:27px;border-radius:4px;background:#0d1117;border:1px solid #1e293b;display:flex;align-items:center;justify-content:center;font-family:monospace;font-size:.75rem;font-weight:700;position:relative;transition:all .25s;}
+.sc .si{font-size:.44rem;color:#334155;position:absolute;top:1px;left:1px;}
+.sc.b1{color:#34d399;border-color:#065f46;}
+.sc.b0{color:#475569;}
+.sc.h0{border-color:#a78bfa;background:#2e1065;color:#c4b5fd;box-shadow:0 0 6px #7c3aed50;}
+.sc.h1{border-color:#fb923c;background:#431407;color:#fdba74;box-shadow:0 0 6px #ea580c50;}
+.ell{color:#334155;font-size:.9rem;padding:0 2px;align-self:center;}
+
+/* ─ LFSR register ─ */
+.lfsrrow{display:flex;gap:3px;margin:5px 0;}
+.reg{width:25px;height:25px;border-radius:4px;border:1px solid #334155;background:#0d1117;display:flex;align-items:center;justify-content:center;font-size:.75rem;color:#64748b;}
+.reg.tap{border-color:#f59e0b;color:#fbbf24;background:#78350f22;}
+
+/* ─ Shift cards ─ */
+.spair{display:flex;gap:12px;flex-wrap:wrap;}
+.scard{flex:1;min-width:195px;background:#0d1117;border-radius:9px;padding:14px 16px;}
+.scard.s0{border:2px solid #a78bfa;} .scard.s1{border:2px solid #fb923c;}
+.scard .sh{font-size:.63rem;text-transform:uppercase;letter-spacing:.08em;font-weight:700;margin-bottom:9px;}
+.scard.s0 .sh{color:#a78bfa;} .scard.s1 .sh{color:#fb923c;}
+.scard .sf{font-family:monospace;font-size:.8rem;color:#94a3b8;line-height:1.85;}
+.scard .sv{font-family:monospace;font-size:1.45rem;font-weight:900;margin-top:7px;}
+.scard.s0 .sv{color:#a78bfa;} .scard.s1 .sv{color:#fb923c;}
+
+/* ─ 336 factor boxes ─ */
+.f336{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:12px 0;}
+.fbox336{background:#0d1117;border-radius:9px;padding:12px 16px;text-align:center;}
+.fv{font-family:monospace;font-size:1.9rem;font-weight:900;margin-bottom:3px;}
+.fd{font-size:.65rem;color:#64748b;line-height:1.4;}
+.tsign{font-size:1.8rem;color:#334155;}
+
+/* ─ Multiply visual ─ */
+.mulrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0;}
+.mterm{background:#0d1117;border-radius:9px;padding:12px 16px;text-align:center;}
+.mterm .ml{font-size:.63rem;color:#64748b;margin-bottom:5px;}
+.mterm .mf{font-family:monospace;font-size:.78rem;color:#94a3b8;margin-bottom:5px;line-height:1.5;}
+.mterm .mv{font-family:monospace;font-size:1.7rem;font-weight:900;}
+.mresult{background:#1e1b4b;border:2px solid #7c3aed;border-radius:9px;padding:12px 18px;text-align:center;}
+.mresult .rl{font-size:.63rem;color:#a78bfa;margin-bottom:5px;}
+.mresult .rv{font-family:monospace;font-size:2rem;font-weight:900;}
+
+/* ─ n-slider ─ */
+.nrow{display:flex;align-items:center;gap:10px;margin:9px 0;flex-wrap:wrap;}
+.nrow label{font-size:.78rem;color:#94a3b8;}
+.nrow input[type=range]{-webkit-appearance:none;width:190px;height:5px;background:#334155;border-radius:3px;outline:none;}
+.nrow input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:#a78bfa;cursor:pointer;}
+.ndv{font-family:monospace;font-size:1rem;font-weight:800;color:#c4b5fd;min-width:26px;}
+
+/* ─ Worked example steps ─ */
+.westeps{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;}
+.westep{background:#0d1117;border-radius:8px;padding:11px 14px;border-left:3px solid #334155;flex:1;min-width:170px;opacity:0;transform:translateY(8px);transition:opacity .4s,transform .4s;}
+.westep.show{opacity:1;transform:translateY(0);}
+.westep.cbl{border-color:#0ea5e9;} .westep.cam{border-color:#f59e0b;}
+.westep.cor{border-color:#fb923c;} .westep.cpu{border-color:#a78bfa;}
+.westep.cgr{border-color:#10b981;} .westep.crd{border-color:#f87171;}
+.westep.cvi{border-color:#7c3aed;}
+.wst{font-size:.62rem;text-transform:uppercase;letter-spacing:.08em;font-weight:700;color:#64748b;margin-bottom:5px;}
+.wsb{font-family:monospace;font-size:.78rem;line-height:1.65;color:#e2e8f0;white-space:pre;}
+
+/* ─ Cell search ─ */
+.csnodes{display:flex;flex-direction:column;gap:3px;}
+.csnode{display:flex;align-items:center;gap:9px;padding:8px 12px;border-radius:7px;border:1px solid #1e293b;background:#0d1117;transition:all .4s;opacity:.3;}
+.csnode.lit{opacity:1;border-color:#a78bfa;background:#1e1b4b22;}
+.csnode .ci{font-size:.9rem;width:18px;text-align:center;}
+.csnode .ct{font-size:.8rem;}
+.csarr{text-align:center;font-size:.7rem;color:#1e293b;transition:color .4s;padding:1px 0;}
+.csarr.lit{color:#a78bfa;}
+
+/* ─ Pipeline (F1) ─ */
+.pipe{display:flex;flex-direction:column;align-items:center;}
+.pnode{width:100%;max-width:500px;background:#0d1117;border:2px solid #334155;border-radius:9px;padding:9px 14px;cursor:pointer;transition:all .2s;margin:0;}
+.pnode:hover{border-color:#6d28d9;background:#1e1b4b22;}
+.pnode .pt{font-size:.78rem;font-weight:700;margin-bottom:3px;}
+.pnode .ps{font-size:.63rem;color:#64748b;line-height:1.4;}
+.pnode.ci .pt{color:#7dd3fc;} .pnode.ci{border-color:#0ea5e9;}
+.pnode.cm .pt{color:#fbbf24;} .pnode.cm{border-color:#f59e0b;}
+.pnode.cs .pt{color:#c4b5fd;} .pnode.cs{border-color:#a78bfa;}
+.pnode.ch .pt{color:#fdba74;} .pnode.ch{border-color:#fb923c;}
+.pnode.cb .pt{color:#6ee7b7;} .pnode.cb{border-color:#34d399;}
+.pnode.cx .pt{color:#fca5a5;} .pnode.cx{border-color:#f87171;}
+.pnode.co .pt{color:#c4b5fd;} .pnode.co{border-color:#7c3aed;background:#1e1b4b22;}
+.pnode.cp .pt{color:#34d399;} .pnode.cp{border-color:#10b981;}
+.parr{text-align:center;color:#334155;font-size:.85rem;line-height:1;padding:2px 0;width:100%;max-width:500px;}
+
+/* ─ Nav ─ */
+.navrow{display:flex;gap:10px;justify-content:center;margin-top:16px;max-width:900px;width:100%;}
+.nbtn{padding:10px 26px;border-radius:9px;border:none;font-size:.88rem;font-weight:700;cursor:pointer;transition:all .2s;}
+.nbtn.prv{background:#1e293b;color:#94a3b8;border:1px solid #334155;}
+.nbtn.prv:hover{background:#293548;color:#e2e8f0;}
+.nbtn.nxt{background:#7c3aed;color:#fff;box-shadow:0 0 12px #7c3aed40;}
+.nbtn.nxt:hover{background:#8b5cf6;}
+.nbtn:disabled{opacity:.3;cursor:not-allowed;}
+.fctr{font-size:.72rem;color:#475569;text-align:center;margin-top:9px;}
+
+[data-tip]{position:relative;cursor:help;}
+[data-tip]:hover::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);background:#0d1117;border:1px solid #334155;color:#e2e8f0;font-size:.67rem;padding:3px 7px;border-radius:5px;white-space:nowrap;z-index:20;pointer-events:none;}
+</style>
+</head>
+<body>
+
+<h1>5G NR — SSS Generation</h1>
+<p class="sub">Secondary Synchronisation Signal</p>
+<span class="spec">3GPP TS 38.211 § 7.4.2.3</span>
+
+<!-- ID control bar (always visible) -->
+<div class="idbar">
+  <div>
+    <div class="idbar-label" style="margin-bottom:5px;">NID⁽¹⁾ — from SSS (0–335)</div>
+    <div class="id-ctrl">
+      <input type="range" min="0" max="335" value="100" id="sl1">
+      <span class="idv" style="color:#c4b5fd;" id="v1">100</span>
+    </div>
+  </div>
+  <div>
+    <div class="idbar-label" style="margin-bottom:5px;">NID⁽²⁾ — from PSS (0–2)</div>
+    <div class="n2btns">
+      <button class="n2btn" id="b0">0</button>
+      <button class="n2btn on" id="b1">1</button>
+      <button class="n2btn" id="b2">2</button>
+    </div>
+  </div>
+  <div class="pci-badge">PCI = 3×NID⁽¹⁾+NID⁽²⁾ = <b id="pci-top">301</b></div>
+</div>
+
+<!-- Stepper -->
+<div class="stepper" id="stepper"></div>
+
+<!-- Card -->
+<div class="card">
+  <div class="ftag" id="ftag"></div>
+  <div class="ftitle" id="ftitle"></div>
+  <div id="body" class="fade-in"></div>
+</div>
+
+<!-- Nav buttons -->
+<div class="navrow">
+  <button class="nbtn prv" id="btnPrev">← Back</button>
+  <button class="nbtn nxt" id="btnNext">Next →</button>
+</div>
+<div class="fctr" id="fctr"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════════
+var CF = 0;       // current frame index
+var NID1 = 100;
+var NID2 = 1;
+var NVAL = 10;    // subcarrier n
+var flowTmr = null;
+
+// ═══════════════════════════════════════════════════════
+//  SEQUENCE GENERATION (3GPP TS 38.211)
+// ═══════════════════════════════════════════════════════
+function genX0() {
+  var r=[0,0,0,0,0,0,1], b=[];
+  for(var i=0;i<127;i++){
+    b.push(r[0]);
+    var f=(r[6]^r[3])&1;
+    r.shift(); r.push(f);
+  }
+  return b;
+}
+function genX1() {
+  var r=[0,0,0,0,0,0,1], b=[];
+  for(var i=0;i<127;i++){
+    b.push(r[0]);
+    var f=(r[6]^r[0])&1;
+    r.shift(); r.push(f);
+  }
+  return b;
+}
+var X0 = genX0();
+var X1 = genX1();
+
+// ═══════════════════════════════════════════════════════
+//  DERIVED VALUES
+// ═══════════════════════════════════════════════════════
+function getM0(){ return (15*Math.floor(NID1/112) + 5*NID2) % 127; }
+function getM1(){ return NID1 % 112; }
+function getPCI(){ return 3*NID1 + NID2; }
+function getDsss(n){
+  var v0 = 1 - 2*X0[(n + getM0()) % 127];
+  var v1 = 1 - 2*X1[(n + getM1()) % 127];
+  return v0 * v1;
+}
+
+// ═══════════════════════════════════════════════════════
+//  ID BAR CONTROLS
+// ═══════════════════════════════════════════════════════
+document.getElementById('sl1').addEventListener('input', function(){
+  NID1 = parseInt(this.value);
+  document.getElementById('v1').textContent = NID1;
+  document.getElementById('pci-top').textContent = getPCI();
+  refreshCurrentFrame();
+});
+
+document.getElementById('b0').addEventListener('click', function(){ setNID2(0); });
+document.getElementById('b1').addEventListener('click', function(){ setNID2(1); });
+document.getElementById('b2').addEventListener('click', function(){ setNID2(2); });
+
+function setNID2(v){
+  NID2 = v;
+  document.getElementById('b0').className = 'n2btn' + (v===0?' on':'');
+  document.getElementById('b1').className = 'n2btn' + (v===1?' on':'');
+  document.getElementById('b2').className = 'n2btn' + (v===2?' on':'');
+  document.getElementById('pci-top').textContent = getPCI();
+  refreshCurrentFrame();
+}
+
+function refreshCurrentFrame(){
+  // Live-update elements that exist in the current frame
+  var el;
+  // Frame 3 live box
+  el = document.getElementById('live336');
+  if(el) el.innerHTML = html336();
+  // Frame 4 shift cards
+  el = document.getElementById('scards');
+  if(el) el.innerHTML = htmlShiftCards();
+  // Frame 5 sequence picker
+  el = document.getElementById('seqpick');
+  if(el) el.innerHTML = htmlSeqPick(NVAL);
+  // Frame 6 formula result
+  el = document.getElementById('fmulti');
+  if(el) el.innerHTML = htmlMulFull(NVAL);
+  // Frame 7 worked example
+  refreshWorked();
+  // Frame 8 PCI result
+  el = document.getElementById('pciresult');
+  if(el) el.innerHTML = '3 × ' + NID1 + ' + ' + NID2 + ' = <span style="color:#34d399;font-size:1.5rem;font-weight:900;">' + getPCI() + '</span>';
+}
+
+// ═══════════════════════════════════════════════════════
+//  HTML GENERATORS
+// ═══════════════════════════════════════════════════════
+
+// Frame 3 — 336 explanation
+function html336(){
+  var fl = Math.floor(NID1/112);
+  return '<div class="f336">'
+    + '<div class="fbox336" style="border:2px solid #a78bfa;">'
+    +   '<div class="fv" style="color:#c4b5fd;">3</div>'
+    +   '<div class="fd">values of NID⁽²⁾<br>(0,1,2) from PSS</div>'
+    + '</div>'
+    + '<div class="tsign">×</div>'
+    + '<div class="fbox336" style="border:2px solid #fb923c;">'
+    +   '<div class="fv" style="color:#fdba74;">112</div>'
+    +   '<div class="fd">values via m₁<br>(NID⁽¹⁾ mod 112)</div>'
+    + '</div>'
+    + '<div class="tsign">×</div>'
+    + '<div class="fbox336" style="border:2px solid #f59e0b;">'
+    +   '<div class="fv" style="color:#fbbf24;">3</div>'
+    +   '<div class="fd">groups via m₀<br>(⌊NID⁽¹⁾/112⌋ = 0,1,2)</div>'
+    + '</div>'
+    + '<div class="tsign">=</div>'
+    + '<div class="fbox336" style="border:2px solid #10b981;background:#064e3b22;">'
+    +   '<div class="fv" style="color:#34d399;">336</div>'
+    +   '<div class="fd">unique NID⁽¹⁾<br>values (0…335)</div>'
+    + '</div>'
+    + '</div>'
+    + '<div class="fbox hi" style="font-size:.86rem;">'
+    +   '<span class="va">NID⁽¹⁾</span> = ' + NID1
+    +   ' &nbsp;→&nbsp; group ⌊' + NID1 + '/112⌋ = <span style="color:#fbbf24;">' + fl + '</span>'
+    +   ' &nbsp;|&nbsp; remainder = <span style="color:#fdba74;">' + (NID1%112) + '</span>'
+    +   ' &nbsp;|&nbsp; <span class="va">NID⁽²⁾</span> = <span style="color:#7dd3fc;">' + NID2 + '</span>'
+    +   ' &nbsp;→&nbsp; PCI = <span class="rs">' + getPCI() + '</span>'
+    + '</div>';
+}
+
+// Frame 4 — shift cards
+function htmlShiftCards(){
+  var fl = Math.floor(NID1/112);
+  var _m0 = getM0(), _m1 = getM1();
+  var raw0 = 15*fl + 5*NID2;
+  return '<div class="spair">'
+    + '<div class="scard s0">'
+    +   '<div class="sh">m₀ — shifts x₀ sequence</div>'
+    +   '<div class="sf">'
+    +     '<span class="vb">m₀</span> = 15×⌊NID⁽¹⁾/112⌋ + 5×NID⁽²⁾\n'
+    +     '   = 15×⌊' + NID1 + '/112⌋ + 5×' + NID2 + '\n'
+    +     '   = 15×' + fl + ' + ' + (5*NID2) + ' = ' + raw0 + '\n'
+    +     '   = ' + raw0 + ' mod 127'
+    +   '</div>'
+    +   '<div class="sv">' + _m0 + '</div>'
+    + '</div>'
+    + '<div class="scard s1">'
+    +   '<div class="sh">m₁ — shifts x₁ sequence</div>'
+    +   '<div class="sf">'
+    +     '<span class="vc">m₁</span> = NID⁽¹⁾ mod 112\n'
+    +     '   = ' + NID1 + ' mod 112\n'
+    +     '   = ' + _m1
+    +   '</div>'
+    +   '<div class="sv">' + _m1 + '</div>'
+    + '</div>'
+    + '</div>';
+}
+
+// Sequence window helper — no nested function declarations
+function htmlSeqWindow(arr, pickIdx, hlClass, count){
+  var start = Math.max(0, pickIdx - 7);
+  var h = '';
+  for(var k=0; k<count; k++){
+    var i = (start+k) % 127;
+    var picked = (i === pickIdx);
+    var bitCls = arr[i] ? 'b1' : 'b0';
+    var hlCls  = picked ? hlClass : '';
+    h += '<div class="sc ' + bitCls + ' ' + hlCls + '" data-tip="x(' + i + ')">'
+      +  '<span class="si">' + i + '</span>' + arr[i]
+      + '</div>';
+  }
+  h += '<span class="ell">…</span>';
+  return h;
+}
+
+// Frame 5 — sequence picker
+function htmlSeqPick(n){
+  var _m0=getM0(), _m1=getM1();
+  var idx0=(n+_m0)%127, idx1=(n+_m1)%127;
+  return '<div style="margin-bottom:8px;">'
+    + '<div style="font-size:.63rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#a78bfa;margin-bottom:4px;">'
+    +   'x₀ — pick index (n+m₀) mod 127 = (' + n + '+' + _m0 + ') mod 127 = <strong style="color:#c4b5fd;">' + idx0 + '</strong>'
+    + '</div>'
+    + '<div class="scells">' + htmlSeqWindow(X0, idx0, 'h0', 18) + '</div>'
+    + '</div>'
+    + '<div>'
+    + '<div style="font-size:.63rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#fb923c;margin-bottom:4px;">'
+    +   'x₁ — pick index (n+m₁) mod 127 = (' + n + '+' + _m1 + ') mod 127 = <strong style="color:#fdba74;">' + idx1 + '</strong>'
+    + '</div>'
+    + '<div class="scells">' + htmlSeqWindow(X1, idx1, 'h1', 18) + '</div>'
+    + '</div>'
+    + '<div class="fbox" style="font-size:.83rem;margin-top:8px;">'
+    +   'x₀(<span class="vb">' + idx0 + '</span>) = <span style="color:#c4b5fd;font-weight:800;">' + X0[idx0] + '</span>'
+    +   ' &nbsp;&nbsp; '
+    +   'x₁(<span class="vc">' + idx1 + '</span>) = <span style="color:#fdba74;font-weight:800;">' + X1[idx1] + '</span>'
+    + '</div>';
+}
+
+// Frame 6 — full formula + mul visual
+function htmlMulFull(n){
+  var _m0=getM0(), _m1=getM1();
+  var idx0=(n+_m0)%127, idx1=(n+_m1)%127;
+  var bx0=X0[idx0], bx1=X1[idx1];
+  var t0=1-2*bx0, t1=1-2*bx1, d=t0*t1;
+  var c0=t0===1?'gn':'rd', c1=t1===1?'gn':'rd', cd=d===1?'gn':'rd';
+  var s0=t0>0?'+1':'−1', s1=t1>0?'+1':'−1', sd=d>0?'+1':'−1';
+
+  return '<div class="fbox hi" style="font-size:.86rem;line-height:2.1;">'
+    + '<span class="vb">d_SSS</span>(<span class="va">' + n + '</span>)'
+    + ' <span class="op">=</span>'
+    + ' [1 <span class="op">−</span> 2·x₀(<span class="vb">' + idx0 + '</span>)]'
+    + ' <span class="mx">×</span>'
+    + ' [1 <span class="op">−</span> 2·x₁(<span class="vc">' + idx1 + '</span>)]<br>'
+    + ' <span class="op">=</span>'
+    + ' [1 <span class="op">−</span> 2·<span class="vb">' + bx0 + '</span>]'
+    + ' <span class="mx">×</span>'
+    + ' [1 <span class="op">−</span> 2·<span class="vc">' + bx1 + '</span>]<br>'
+    + ' <span class="op">=</span>'
+    + ' <span class="' + c0 + '">' + s0 + '</span>'
+    + ' <span class="mx">×</span>'
+    + ' <span class="' + c1 + '">' + s1 + '</span>'
+    + ' <span class="op">=</span>'
+    + ' <span class="rs ' + cd + '" style="font-size:1.25rem;">' + sd + '</span>'
+    + '</div>'
+    + '<div class="mulrow" style="margin-top:10px;">'
+    + '<div class="mterm" style="border:2px solid #a78bfa;">'
+    +   '<div class="ml">x₀ term</div>'
+    +   '<div class="mf">1−2·x₀(' + idx0 + ')<br>= 1−2·' + bx0 + '</div>'
+    +   '<div class="mv ' + c0 + '">' + s0 + '</div>'
+    + '</div>'
+    + '<div style="font-size:1.6rem;color:#f87171;">×</div>'
+    + '<div class="mterm" style="border:2px solid #fb923c;">'
+    +   '<div class="ml">x₁ term</div>'
+    +   '<div class="mf">1−2·x₁(' + idx1 + ')<br>= 1−2·' + bx1 + '</div>'
+    +   '<div class="mv ' + c1 + '">' + s1 + '</div>'
+    + '</div>'
+    + '<div style="font-size:1.6rem;color:#64748b;">=</div>'
+    + '<div class="mresult">'
+    +   '<div class="rl">d_SSS(' + n + ')</div>'
+    +   '<div class="rv ' + cd + '">' + sd + '</div>'
+    + '</div>'
+    + '<svg width="106" height="106" viewBox="-1.4 -1.4 2.8 2.8" style="background:#0d1117;border-radius:9px;border:1px solid #334155;flex-shrink:0;">'
+    +   '<line x1="-1.2" y1="0" x2="1.2" y2="0" stroke="#334155" stroke-width=".05"/>'
+    +   '<line x1="0" y1="-1.2" x2="0" y2="1.2" stroke="#334155" stroke-width=".05"/>'
+    +   '<circle cx="-1" cy="0" r=".13" fill="' + (d===-1?'#f87171':'#1e3a5f') + '" stroke="' + (d===-1?'#f87171':'#334155') + '" stroke-width=".05"/>'
+    +   '<circle cx="1" cy="0" r=".13" fill="' + (d===1?'#34d399':'#1e3a5f') + '" stroke="' + (d===1?'#34d399':'#334155') + '" stroke-width=".05"/>'
+    +   '<text x="-1" y="-.2" text-anchor="middle" fill="#475569" font-size=".22">−1</text>'
+    +   '<text x="1" y="-.2" text-anchor="middle" fill="#475569" font-size=".22">+1</text>'
+    +   '<circle cx="' + d + '" cy="0" r=".2" fill="none" stroke="' + (d===1?'#34d399':'#f87171') + '" stroke-width=".06" opacity=".6"/>'
+    + '</svg>'
+    + '</div>';
+}
+
+// Frame 7 — worked example data
+function workedData(){
+  var n=10;
+  var fl=Math.floor(NID1/112);
+  var _m0=getM0(), _m1=getM1();
+  var idx0=(n+_m0)%127, idx1=(n+_m1)%127;
+  var bx0=X0[idx0], bx1=X1[idx1];
+  var t0=1-2*bx0, t1=1-2*bx1, d=t0*t1;
+  return [
+    {c:'cbl', t:'STEP 1 — Inputs',
+     b:'NID⁽¹⁾ = '+NID1+'   NID⁽²⁾ = '+NID2+'\nn = '+n+' (subcarrier index)'},
+    {c:'cam', t:'STEP 2 — Compute m₀',
+     b:'m₀ = 15×⌊NID⁽¹⁾/112⌋ + 5×NID⁽²⁾\n   = 15×⌊'+NID1+'/112⌋ + 5×'+NID2+'\n   = 15×'+fl+' + '+(5*NID2)+' = '+( 15*fl+5*NID2)+' mod 127\n   = '+_m0},
+    {c:'cor', t:'STEP 3 — Compute m₁',
+     b:'m₁ = NID⁽¹⁾ mod 112\n   = '+NID1+' mod 112\n   = '+_m1},
+    {c:'cpu', t:'STEP 4 — Cyclic shift x₀',
+     b:'Index = (n+m₀) mod 127\n      = ('+n+'+'+_m0+') mod 127\n      = '+idx0+'\nx₀('+idx0+') = '+bx0},
+    {c:'cor', t:'STEP 5 — Cyclic shift x₁',
+     b:'Index = (n+m₁) mod 127\n      = ('+n+'+'+_m1+') mod 127\n      = '+idx1+'\nx₁('+idx1+') = '+bx1},
+    {c:'crd', t:'STEP 6 — BPSK map each term',
+     b:'1−2·x₀('+idx0+') = 1−2·'+bx0+' = '+(t0>0?'+1':'−1')+'\n1−2·x₁('+idx1+') = 1−2·'+bx1+' = '+(t1>0?'+1':'−1')},
+    {c:'cvi', t:'STEP 7 — Multiply → d_SSS('+n+')',
+     b:'('+( t0>0?'+1':'−1')+') × ('+(t1>0?'+1':'−1')+') = '+(d>0?'+1':'−1')+'\n\nd_SSS('+n+') = '+(d>0?'+1':'−1')},
+    {c:'cgr', t:'STEP 8 — PCI',
+     b:'PCI = 3×NID⁽¹⁾ + NID⁽²⁾\n    = 3×'+NID1+' + '+NID2+' = '+getPCI()},
+  ];
+}
+
+function refreshWorked(){
+  var steps = workedData();
+  for(var i=0;i<steps.length;i++){
+    var el = document.getElementById('ws'+i);
+    if(el) el.querySelector('.wsb').textContent = steps[i].b;
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+//  FRAME RENDERERS
+// ═══════════════════════════════════════════════════════
+var FRAMES = [
+  {tag:'Frame 1', title:'Complete SSS Generation Pipeline',            fn:drawF1},
+  {tag:'Frame 2', title:'Generate x₀ & x₁ — Two m-Sequences (LFSR)', fn:drawF2},
+  {tag:'Frame 3', title:'Why 336 Unique SSS Waveforms?',               fn:drawF3},
+  {tag:'Frame 4', title:'Calculate Shifts m₀ and m₁',        fn:drawF4},
+  {tag:'Frame 5', title:'Apply Cyclic Shifts — Pick the Right Bits',   fn:drawF5},
+  {tag:'Frame 6', title:'BPSK Map Each Term & Multiply → d_SSS(n)',    fn:drawF6},
+  {tag:'Frame 7', title:'Worked Example  (n=10, live NID⁽¹⁾ & NID⁽²⁾)',fn:drawF7},
+  {tag:'Frame 8', title:'UE Cell Search → PCI Calculation',            fn:drawF8},
+];
+
+function drawF1(el){
+  var rows=[
+    {c:'ci', t:'INPUTS',            s:'NID⁽¹⁾ ∈ {0…335}  |  NID⁽²⁾ ∈ {0,1,2}', go:2},
+    {c:'cm', t:'COMPUTE m₀ & m₁', s:'m₀ = 15⌊NID⁽¹⁾/112⌋ + 5·NID⁽²⁾  |  m₁ = NID⁽¹⁾ mod 112', go:3},
+    {c:'cs', t:'GENERATE x₀ & x₁', s:'Two independent 127-bit m-sequences (different LFSR polynomials)', go:1},
+    {c:'ch', t:'CYCLIC SHIFT',      s:'x₀[(n+m₀) mod 127]  ×  x₁[(n+m₁) mod 127]', go:4},
+    {c:'cb', t:'BPSK MAP EACH TERM',s:'1−2·x₀(…) → ±1  &amp;  1−2·x₁(…) → ±1', go:5},
+    {c:'cx', t:'MULTIPLY',          s:'[1−2x₀(…)] × [1−2x₁(…)]  Result always = ±1', go:5},
+    {c:'co', t:'d_SSS(n)',          s:'127 BPSK symbols  |  n = 0, 1, … 126', go:5},
+    {c:'cp', t:'UE → PCI',     s:'Correlate all 336 templates → NID⁽¹⁾  |  PCI = 3·NID⁽¹⁾ + NID⁽²⁾', go:7},
+  ];
+  var h = '<p class="info" style="margin-bottom:13px;">Click any block to jump to that step. All values update live as you adjust NID⁽¹⁾ / NID⁽²⁾ above.</p><div class="pipe">';
+  for(var i=0;i<rows.length;i++){
+    var r=rows[i];
+    h += '<div class="pnode '+r.c+'" onclick="goFrame('+r.go+')">'
+       +   '<div class="pt">'+r.t+'</div>'
+       +   '<div class="ps">'+r.s+'</div>'
+       + '</div>';
+    if(i<rows.length-1) h+='<div class="parr">↓</div>';
+  }
+  h += '</div>';
+  el.innerHTML = h;
+}
+
+function drawF2(el){
+  var SHOW=20;
+  function cells(arr, hlCls){
+    var h='';
+    for(var i=0;i<SHOW;i++){
+      h+='<div class="sc '+(arr[i]?'b1':'b0')+'" style="opacity:0;" data-tip="x('+i+')">'
+        +'<span class="si">'+i+'</span>'+arr[i]+'</div>';
+    }
+    return h+'<span class="ell">…</span>';
+  }
+
+  el.innerHTML =
+    '<p class="info" style="margin-bottom:13px;">SSS is a <strong>Gold sequence</strong> — element-wise product of two independent 127-bit m-sequences, each from a different LFSR. Using two sequences gives far more unique waveforms than PSS (single sequence).</p>'
+    +'<div style="display:flex;flex-direction:column;gap:12px;">'
+
+    +'<div>'
+    +'<div style="font-size:.63rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#a78bfa;margin-bottom:5px;">x₀ sequence — polynomial x⁷ + x⁴ + 1</div>'
+    +'<div class="lfsrrow">'
+    +[0,1,2,3,4,5,6].map(function(i){return '<div class="reg'+(i===3||i===6?' tap':'')+'" data-tip="reg['+i+']">'+(i===3||i===6?'●':'○')+'</div>';}).join('')
+    +'<span style="font-size:.63rem;color:#64748b;margin-left:6px;align-self:center;">← taps 4 &amp; 7 (XOR feedback)</span>'
+    +'</div>'
+    +'<div style="font-family:monospace;font-size:.72rem;color:#64748b;margin-bottom:4px;">x₀(i+7) = (x₀(i+4) + x₀(i)) mod 2 &nbsp;|&nbsp; init: [0,0,0,0,0,0,1]</div>'
+    +'<div class="scells" id="cx0">'+cells(X0,'h0')+'</div>'
+    +'</div>'
+
+    +'<div>'
+    +'<div style="font-size:.63rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#fb923c;margin-bottom:5px;">x₁ sequence — polynomial x⁷ + x¹ + 1</div>'
+    +'<div class="lfsrrow">'
+    +[0,1,2,3,4,5,6].map(function(i){return '<div class="reg'+(i===0||i===6?' tap':'')+'" data-tip="reg['+i+']">'+(i===0||i===6?'●':'○')+'</div>';}).join('')
+    +'<span style="font-size:.63rem;color:#64748b;margin-left:6px;align-self:center;">← taps 1 &amp; 7 (XOR feedback)</span>'
+    +'</div>'
+    +'<div style="font-family:monospace;font-size:.72rem;color:#64748b;margin-bottom:4px;">x₁(i+7) = (x₁(i+1) + x₁(i)) mod 2 &nbsp;|&nbsp; init: [0,0,0,0,0,0,1]</div>'
+    +'<div class="scells" id="cx1">'+cells(X1,'h1')+'</div>'
+    +'</div>'
+
+    +'</div>'
+    +'<hr class="d">'
+    +'<span class="badge bpu">x₀ taps: 4, 7</span>'
+    +'<span class="badge bam">x₁ taps: 1, 7</span>'
+    +'<span class="badge bgr">Both length: 127</span>'
+    +'<span class="badge bbl">Both init: [0,0,0,0,0,0,1]</span>';
+
+  // Animate bits in after render
+  ['cx0','cx1'].forEach(function(id){
+    var cs = document.getElementById(id);
+    if(!cs) return;
+    var cells2 = cs.querySelectorAll('.sc');
+    cells2.forEach(function(c,i){
+      setTimeout(function(){ c.style.opacity='1'; c.style.animation='popin .25s ease forwards'; }, i*22);
+    });
+  });
+}
+
+function drawF3(el){
+  el.innerHTML =
+    '<p class="info" style="margin-bottom:13px;">NID⁽¹⁾ ranges 0–335 (336 values). The two shifts m₀ and m₁ jointly encode NID⁽¹⁾ in a structured way: m₁ carries the <em>remainder</em> (0–111) and m₀ carries the <em>quotient group</em> (0–2), multiplied by 3 values of NID⁽²⁾.</p>'
+    +'<div id="live336">'+html336()+'</div>'
+    +'<p class="info" style="margin-top:11px;">336 NID⁽¹⁾ × 3 NID⁽²⁾ = <strong>1008 unique PCIs (0–1007)</strong>. Drag the NID⁽¹⁾ slider above to see the group and remainder change live.</p>';
+}
+
+function drawF4(el){
+  el.innerHTML =
+    '<p class="info" style="margin-bottom:13px;">m₀ encodes the NID⁽¹⁾ group and NID⁽²⁾ sector. m₁ encodes the NID⁽¹⁾ remainder. Together they uniquely identify all 336×3 = 1008 cells. Both are taken mod 127 to stay inside the sequence boundary.</p>'
+    +'<div class="fbox" style="font-size:.86rem;margin-bottom:13px;">'
+    +'<span class="vb">m₀</span> <span class="op">=</span> 15 × ⌊<span class="va">NID⁽¹⁾</span> / 112⌋ <span class="op">+</span> 5 × <span class="va">NID⁽²⁾</span>'
+    +'&nbsp;&nbsp;&nbsp;&nbsp;'
+    +'<span class="vc">m₁</span> <span class="op">=</span> <span class="va">NID⁽¹⁾</span> <span class="op">mod</span> 112'
+    +'</div>'
+    +'<div id="scards">'+htmlShiftCards()+'</div>'
+    +'<hr class="d">'
+    +'<p class="info">Change NID⁽¹⁾ or NID⁽²⁾ in the bar above — both shift values update instantly.</p>';
+}
+
+function drawF5(el){
+  el.innerHTML =
+    '<p class="info" style="margin-bottom:11px;">For each subcarrier <strong>n</strong> (0–126), the two sequences are read at their cyclically shifted positions. The highlighted cell is the bit that gets used.</p>'
+    +'<div class="fbox" style="margin-bottom:11px;font-size:.84rem;">'
+    +'<span class="vb">x₀</span> read at (n + m₀) mod 127'
+    +'&nbsp;&nbsp;&nbsp;'
+    +'<span class="vc">x₁</span> read at (n + m₁) mod 127'
+    +'</div>'
+    +'<div class="nrow">'
+    +'<label>Subcarrier n:</label>'
+    +'<input type="range" min="0" max="126" value="'+NVAL+'" id="nslider5">'
+    +'<span class="ndv" id="nv5">'+NVAL+'</span>'
+    +'<span style="font-size:.7rem;color:#64748b;">of 0…126</span>'
+    +'</div>'
+    +'<div id="seqpick">'+htmlSeqPick(NVAL)+'</div>'
+    +'<hr class="d">'
+    +'<p class="info">The mod 127 wrap ensures the shift is truly cyclic — no bit is ever out of range.</p>';
+
+  document.getElementById('nslider5').addEventListener('input', function(){
+    NVAL = parseInt(this.value);
+    document.getElementById('nv5').textContent = NVAL;
+    document.getElementById('seqpick').innerHTML = htmlSeqPick(NVAL);
+  });
+}
+
+function drawF6(el){
+  el.innerHTML =
+    '<p class="info" style="margin-bottom:11px;">The <strong>exact TS 38.211 §7.4.2.3 formula</strong>. Both terms are BPSK-mapped independently (0→+1, 1→−1), then multiplied. Product of two ±1 values is always ±1.</p>'
+    +'<div class="fbox" style="font-size:.86rem;line-height:1.9;">'
+    +'<span class="vb">d_SSS</span>(<span class="va">n</span>)'
+    +' <span class="op">=</span>'
+    +' [1 <span class="op">−</span> 2·x₀((<span class="va">n</span><span class="op">+</span><span class="vb">m₀</span>) mod 127)]'
+    +' <span class="mx">×</span>'
+    +' [1 <span class="op">−</span> 2·x₁((<span class="va">n</span><span class="op">+</span><span class="vc">m₁</span>) mod 127)]'
+    +' &nbsp; <span class="op">for</span> 0 ≤ n &lt; 127'
+    +'</div>'
+    +'<div class="nrow" style="margin:10px 0;">'
+    +'<label>Change n:</label>'
+    +'<input type="range" min="0" max="126" value="'+NVAL+'" id="nslider6">'
+    +'<span class="ndv" id="nv6">'+NVAL+'</span>'
+    +'</div>'
+    +'<div id="fmulti">'+htmlMulFull(NVAL)+'</div>';
+
+  document.getElementById('nslider6').addEventListener('input', function(){
+    NVAL = parseInt(this.value);
+    document.getElementById('nv6').textContent = NVAL;
+    document.getElementById('fmulti').innerHTML = htmlMulFull(NVAL);
+  });
+}
+
+function drawF7(el){
+  var steps = workedData();
+  var h = '<p class="info" style="margin-bottom:13px;">Full computation for <strong>n=10</strong>. Change NID⁽¹⁾ / NID⁽²⁾ above — all 8 steps recalculate instantly.</p>'
+    + '<div class="westeps">';
+  for(var i=0;i<steps.length;i++){
+    h += '<div class="westep '+steps[i].c+'" id="ws'+i+'">'
+       +   '<div class="wst">'+steps[i].t+'</div>'
+       +   '<div class="wsb">'+steps[i].b+'</div>'
+       + '</div>';
+  }
+  h += '</div>';
+  el.innerHTML = h;
+  // Animate in
+  for(var j=0;j<steps.length;j++){
+    (function(idx){ setTimeout(function(){ var e=document.getElementById('ws'+idx); if(e) e.classList.add('show'); }, idx*110); })(j);
+  }
+}
+
+function drawF8(el){
+  var nodes=[
+    {icon:'📡', text:'UE scans for SSB (Synchronisation Signal Block)'},
+    {icon:'🔍', text:'Detect PSS → coarse timing + NID⁽²⁾ ∈ {0,1,2}'},
+    {icon:'🔍', text:'Detect SSS → correlate received signal against all 336 NID⁽¹⁾ templates'},
+    {icon:'📊', text:'Peak correlation identifies NID⁽¹⁾ ∈ {0…335} and provides subframe boundary'},
+    {icon:'⏱️', text:'Downlink frame timing locked — UE knows Symbol 0 position in Subframe 0'},
+    {icon:'📻', text:'Decode PBCH (MIB) for system configuration'},
+    {icon:'🏷️', text:'Compute PCI = 3×NID⁽¹⁾ + NID⁽²⁾'},
+  ];
+
+  var h='<p class="info" style="margin-bottom:13px;">The UE performs <strong>blind detection</strong> — it tries all 336 NID⁽¹⁾ candidates and picks the one with the highest correlation peak.</p><div class="csnodes">';
+  for(var i=0;i<nodes.length;i++){
+    h+='<div class="csnode" id="csn'+i+'"><span class="ci">'+nodes[i].icon+'</span><span class="ct">'+nodes[i].text+'</span></div>';
+    if(i<nodes.length-1) h+='<div class="csarr" id="csa'+i+'">↓</div>';
+  }
+  h+='</div>'
+    +'<div style="background:#0d1117;border:2px solid #10b981;border-radius:11px;padding:16px 20px;margin-top:13px;text-align:center;">'
+    +'<div style="font-size:.62rem;color:#64748b;margin-bottom:5px;text-transform:uppercase;letter-spacing:.08em;">Physical Cell ID (PCI)</div>'
+    +'<div style="font-family:monospace;font-size:.88rem;color:#94a3b8;margin-bottom:4px;" id="pciresult">3 × '+NID1+' + '+NID2+' = <span style="color:#34d399;font-size:1.5rem;font-weight:900;">'+getPCI()+'</span></div>'
+    +'<div style="font-size:.62rem;color:#475569;">Range: 0 – 1007 &nbsp;(1008 unique cell identities)</div>'
+    +'</div>';
+  el.innerHTML = h;
+
+  // Animate flow
+  var fs=0;
+  if(flowTmr) clearInterval(flowTmr);
+  flowTmr = setInterval(function(){
+    var nd=document.getElementById('csn'+fs);
+    var ar=document.getElementById('csa'+(fs-1));
+    if(nd) nd.classList.add('lit');
+    if(ar) ar.classList.add('lit');
+    fs++;
+    if(fs>=nodes.length) clearInterval(flowTmr);
+  }, 370);
+}
+
+// ═══════════════════════════════════════════════════════
+//  NAVIGATION  (named goFrame to avoid any browser conflict)
+// ═══════════════════════════════════════════════════════
+function renderStepper(){
+  var h='';
+  for(var i=0;i<FRAMES.length;i++){
+    var c = i<CF?'done':i===CF?'active':'';
+    h+='<div style="display:flex;align-items:center;flex-shrink:0;">'
+      +'<div class="sdot '+c+'" onclick="goFrame('+i+')" title="'+FRAMES[i].tag+'">'
+      +'<span class="sn">'+(i+1)+'</span>'
+      +'</div>';
+    if(i<FRAMES.length-1) h+='<div class="sline '+(i<CF?'done':'')+'"></div>';
+    h+='</div>';
+  }
+  document.getElementById('stepper').innerHTML=h;
+}
+
+function renderFrame(){
+  if(flowTmr){ clearInterval(flowTmr); flowTmr=null; }
+  document.getElementById('ftag').textContent   = FRAMES[CF].tag;
+  document.getElementById('ftitle').textContent = FRAMES[CF].title;
+  var b = document.getElementById('body');
+  b.classList.remove('fade-in');
+  void b.offsetWidth;
+  b.classList.add('fade-in');
+  b.innerHTML = '';
+  FRAMES[CF].fn(b);
+  document.getElementById('btnPrev').disabled = (CF===0);
+  document.getElementById('btnNext').textContent = CF===FRAMES.length-1 ? '✓ Done' : 'Next →';
+  document.getElementById('fctr').textContent = 'Step '+(CF+1)+' of '+FRAMES.length;
+  renderStepper();
+}
+
+function goFrame(i){
+  if(i<0||i>=FRAMES.length) return;
+  CF=i;
+  renderFrame();
+}
+
+// Wire nav buttons via addEventListener (no inline onclick on nav buttons)
+document.getElementById('btnPrev').addEventListener('click', function(){ goFrame(CF-1); });
+document.getElementById('btnNext').addEventListener('click', function(){ goFrame(CF+1); });
+
+// ═══════════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════════
+renderFrame();
+</script>
+</body>
+</html>
